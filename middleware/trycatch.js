@@ -9,5 +9,4 @@ const trycatch = (handler) => {
     }
   };
 };
-
 export default trycatch;
