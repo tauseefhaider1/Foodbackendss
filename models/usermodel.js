@@ -1,44 +1,76 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  email: {
-    type: String,
-    required: true,
-    trim: true,
-    unique: true, // recommended for auth
-  },
-  phone: {
-    type: String, // phone numbers should be string
-    required: true,
-    trim: true,
-  },
-  password: {
-    type: String, // store hashed password
-    required: true,
-    trim: true,
-  },
-  confirmPassword: {
-    type: String, // store hashed password or remove in DB after validation
-    required: true,
-    trim: true,
-  },
-  role: {
-    type: String,
-    required: true,
-    trim: true,
-    enum: ["admin", "user"],
-    default: "user",
-  },
-  isActive: {
-    type: Boolean,
-    default: true,
-  },
-}, { timestamps: true }); // optional: adds createdAt & updatedAt
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+      trim: true,
+      minlength: 2,
+      maxlength: 50,
+    },
 
-const user = mongoose.model("User", userSchema);
-export default user;
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      minlength: 6,
+      select: false,
+    },
+
+    // Authorization role (admin/user) - KEEP THIS
+    role: {
+      type: String,
+      enum: ["admin", "user"],
+      default: "user",
+    },
+
+    // NEW: Professional title/profession (e.g., "Web Developer")
+    profession: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // NEW: Skills array
+    skills: [{
+      type: String,
+      trim: true,
+    }],
+
+    // NEW: Bio/About section
+    bio: {
+      type: String,
+      maxlength: 500,
+      default: "",
+    },
+
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    avatar: {
+      type: String,
+      default: "",
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const User = mongoose.model("User", userSchema);
+export default User;
